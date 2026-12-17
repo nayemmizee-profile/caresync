@@ -23,8 +23,8 @@ The login page also has tap-to-fill demo buttons. The seed script also creates 1
 
 ### 1. MongoDB Atlas (recommended)
 1. Create a free cluster at [cloud.mongodb.com](https://cloud.mongodb.com), create a database user, and allow your IP (Network Access → `0.0.0.0/0` for coursework demos).
-2. Copy the connection string. **Client and server must use the same database** (`caresync`) — Better Auth stores users/sessions there and the API reads them for role checks.
-3. For offline development you can instead run a local MongoDB on `mongodb://127.0.0.1:27017/caresync` (the committed `.env.local` defaults already point there).
+2. Copy the connection string. **Client and server must use the same database** (`CareSync`, exact case — MongoDB names are case-sensitive) — Better Auth stores users/sessions there and the API reads them for role checks.
+3. For offline development you can instead run a local MongoDB on `mongodb://127.0.0.1:27017/CareSync` (the committed `.env.local` defaults already point there).
 
 ### 2. Environment files
 ```bash
@@ -73,7 +73,7 @@ Assignment__10/
 Client and server are independent Git repositories so each can be pushed to its own GitHub repo.
 
 ## Deployment notes
-- **Client → Vercel:** set `MONGODB_URI`, `MONGODB_DB=caresync`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_API_URL` (public API URL) in project env vars.
+- **Client → Vercel:** set `MONGODB_URI`, `MONGODB_DB=CareSync`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_API_URL` (public API URL) in project env vars.
 - **Server → Render (or Vercel):** set `MONGODB_URI` (same DB), `CLIENT_URL` (deployed client origin, comma-separated for multiple), `NEXT_AUTH_URL` (deployed client URL — used to validate sessions), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook → `https://<api>/api/payments/webhook`).
 - Stripe success redirects return to `/dashboard/patient?payment=success&session_id=…`, which verifies the session server-side; `/success`, `/fail`, `/cancel` routes also forward there. Refreshing any private route keeps the session (cookie-based Better Auth).
 
