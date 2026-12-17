@@ -1,0 +1,17 @@
+{
+  "name": "caresync",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "seed:users": "node server/scripts/seed-users.mjs",
+    "postinstall": "npm install --prefix client && npm install --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.30",
+    "mongodb": "^7.10.1"
+  }
+}
