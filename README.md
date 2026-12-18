@@ -36,7 +36,8 @@ All secrets (DB URI, auth secret, Stripe keys, Gemini key, ImgBB key) stay in en
 ### 3. Install & run
 ```bash
 npm install          # installs root tools + client + server
-npm run dev          # client http://localhost:3000 · API http://localhost:4000
+npm run dev          # frontend only; run from repository root
+npx nodemon index.js # API only; run from server/
 npm run seed:users   # creates catalogue doctors, demo slots and the 3 accounts above
 ```
 Open http://localhost:3000 . Registering works too (Patient or Doctor/Operator, min. 6-char password with upper + lower case). Self-registering as `admin` is blocked server-side; admins are promoted via the seed script or the Admin dashboard.
