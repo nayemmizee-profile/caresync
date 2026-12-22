@@ -5,6 +5,7 @@
     "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "build": "npm run build --prefix client",
     "seed:users": "node server/scripts/seed-users.mjs",
+    "add:slots": "node server/scripts/add-slots.mjs",
     "postinstall": "npm install --prefix client && npm install --prefix server"
   },
   "devDependencies": {
