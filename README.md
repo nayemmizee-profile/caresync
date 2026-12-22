@@ -1,8 +1,8 @@
 # CareSync — Next-Gen Telehealth & Specialist Care Booking Platform
 
-CareSync is a full-stack, role-based healthcare booking platform. Patients discover **verified** specialists, book guaranteed in-person or online slots, pay securely with **Stripe**, and receive prescriptions and PDF receipts. Doctors (Operators) manage profiles, slots, patient queues and earnings analytics. Admins verify doctors, manage users and audit all transactions. An **AI Health Assistant** gives cautious triage guidance and recommends the right department and specialists.
+CareSync is a full-stack, role-based healthcare booking platform. Patients discover **verified** specialists, book guaranteed in-person or online slots, pay securely with **Stripe**, and receive prescriptions and PDF receipts. Doctors (Operators) manage profiles, slots, patient queues and earnings analytics. Admins verify doctors, manage users and audit all transactions. **Dr. Cure**, the AI health assistant, gives cautious triage guidance and recommends the right department and specialists.
 
-**Stack:** Next.js 15 (App Router, TypeScript) · Better Auth (MongoDB adapter) · Express.js API · MongoDB Atlas · Stripe Checkout · Gemini (optional, rule-based fallback) · Lucide icons · Sonner toasts · jsPDF receipts
+**Stack:** Next.js 15 (App Router, TypeScript) · Better Auth (MongoDB adapter) · Express.js API · MongoDB Atlas · Stripe Checkout · Google Gemini via `@google/genai` (Dr. Cure; optional, rule-based fallback) · Lucide icons · Sonner toasts · jsPDF receipts
 
 ## Live deployment
 - **Live site:** https://caresync-health.vercel.app _(add your deployed URL here)_
@@ -46,7 +46,7 @@ Open http://localhost:3000 . Registering works too (Patient or Doctor/Operator, 
 | Key | Where | Effect |
 |---|---|---|
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (server/.env) | Real Stripe Checkout + webhook confirmation. Without a key the UI offers a clearly-labelled demo payment and says so. |
-| `GEMINI_API_KEY` (server/.env) | Live Gemini triage replies via REST. Without it, a rule-based triage engine still recommends departments + specialists. |
+| `GOOGLE_AI_API_KEY` (server/.env; `GEMINI_API_KEY` also accepted) | Live **Dr. Cure** replies via the official `@google/genai` SDK. Model from `GEMINI_MODEL` (default `gemini-3.5-flash-lite`, with built-in fallbacks). Without it, a rule-based triage engine still recommends departments + specialists — the chat endpoint never returns 500 because of an AI failure. |
 | `GOOGLE_CLIENT_ID/SECRET` (client/.env.local) | Google sign-in button. |
 | `NEXT_PUBLIC_IMGBB_API_KEY` (client/.env.local) | Direct photo upload on the Profile page (ImgBB); otherwise paste an image URL. |
 
@@ -55,7 +55,7 @@ Open http://localhost:3000 . Registering works too (Patient or Doctor/Operator, 
 - **Patients:** specialist search (department, city, min/max fee, sort) with server pagination, doctor profiles with live slots, booking with symptoms note, Stripe payment, cancel pending appointments, rate completed visits, payment history with **downloadable PDF receipts**, saved specialists (bookmarks).
 - **Operators:** specialist profile submission & editing (pending → admin-verified), slot create/edit/delete with **overlap prevention**, patient queue (start/complete visits, digital prescriptions, notes), MongoDB aggregation analytics (revenue, monthly volume, average rating).
 - **Admins:** doctor verification queue (approve/reject/suspend/reactivate), user role management, platform revenue & top-specialty aggregation, full transaction audit, support-ticket inbox.
-- **AI assistant:** chat UI with quick symptom chips, urgent-symptom escalation to emergency care, recommended department + matching real specialists, visible safety disclaimer.
+- **Dr. Cure (AI assistant):** chat UI with quick symptom chips and conversation history, live Google Gemini replies when `GOOGLE_AI_API_KEY` is set (rule-based fallback otherwise — never a 500), urgent-symptom escalation to emergency care, recommended department + matching real specialists, visible safety disclaimer.
 - **Extras:** dark/light theme toggle (persisted), toast notifications everywhere (no browser `alert()`), About / Contact (tickets, hotlines, map) / How It Works pages, custom 404, `/success` `/fail` `/cancel` payment callbacks.
 
 ## How the 4 mandatory challenges are implemented
