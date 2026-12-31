@@ -2,14 +2,14 @@
 
 CareSync is a full-stack, role-based healthcare booking platform. Patients discover **verified** specialists, book guaranteed in-person or online slots, pay securely with **Stripe**, and receive prescriptions and PDF receipts. Doctors (Operators) manage profiles, slots, patient queues and earnings analytics. Admins verify doctors, manage users and audit all transactions. **Dr. Cure**, the AI health assistant, gives cautious triage guidance and recommends the right department and specialists.
 
-**Stack:** Next.js 15 (App Router, TypeScript) · Better Auth (MongoDB adapter) · Express.js API · MongoDB Atlas · Stripe Checkout · Google Gemini via `@google/genai` (Dr. Cure; optional, rule-based fallback) · Lucide icons · Sonner toasts · jsPDF receipts
+**Stack:** Next.js 15 (App Router, TypeScript) · Express.js API with **Better Auth (MongoDB adapter) running in the API server** (Next.js only calls it as a client — no auth handlers in Next) · MongoDB Atlas · Stripe Checkout · Google Gemini via `@google/genai` (Dr. Cure; optional, rule-based fallback) · Lucide icons · Sonner toasts · jsPDF receipts
 
 ## Live deployment
 - **Live site:** https://caresync-health.vercel.app _(add your deployed URL here)_
 - Client (Vercel) and API (Render/Vercel) are separate apps — see Deployment below.
 
 ## Test credentials
-Create all three with one command while both apps are running (see Local setup):
+Create all three with one command while the API server is running (see Local setup):
 
 | Role | Email | Password |
 |---|---|---|
@@ -23,13 +23,13 @@ The login page also has tap-to-fill demo buttons. The seed script also creates 1
 
 ### 1. MongoDB Atlas (recommended)
 1. Create a free cluster at [cloud.mongodb.com](https://cloud.mongodb.com), create a database user, and allow your IP (Network Access → `0.0.0.0/0` for coursework demos).
-2. Copy the connection string. **Client and server must use the same database** (`CareSync`, exact case — MongoDB names are case-sensitive) — Better Auth stores users/sessions there and the API reads them for role checks.
+2. Copy the connection string into the **server's** env (`CareSync`, exact case — MongoDB names are case-sensitive) — Better Auth runs in the Express API and stores users/sessions there; the Next.js client holds no database credentials or auth secrets.
 3. For offline development you can instead run a local MongoDB on `mongodb://127.0.0.1:27017/CareSync` (the committed `.env.local` defaults already point there).
 
 ### 2. Environment files
 ```bash
-cp client/.env.example client/.env.local   # fill MONGODB_URI, BETTER_AUTH_SECRET (32+ chars)
-cp server/.env.example server/.env         # fill MONGODB_URI (same DB), CLIENT_URL
+cp client/.env.example client/.env.local   # fill NEXT_PUBLIC_API_URL (Express API origin; auth base URL defaults to it)
+cp server/.env.example server/.env         # fill MONGODB_URI, BETTER_AUTH_SECRET (32+ chars), BETTER_AUTH_URL, CLIENT_URL
 ```
 All secrets (DB URI, auth secret, Stripe keys, Gemini key, ImgBB key) stay in env files only — never commit them.
 
@@ -47,7 +47,7 @@ Open http://localhost:3000 . Registering works too (Patient or Doctor/Operator, 
 |---|---|---|
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (server/.env) | Real Stripe Checkout + webhook confirmation. Without a key the UI offers a clearly-labelled demo payment and says so. |
 | `GOOGLE_AI_API_KEY` (server/.env; `GEMINI_API_KEY` also accepted) | Live **Dr. Cure** replies via the official `@google/genai` SDK. Model from `GEMINI_MODEL` (default `gemini-3.5-flash-lite`, with built-in fallbacks). Without it, a rule-based triage engine still recommends departments + specialists — the chat endpoint never returns 500 because of an AI failure. |
-| `GOOGLE_CLIENT_ID/SECRET` (client/.env.local) | Google sign-in button. |
+| `GOOGLE_CLIENT_ID/SECRET` (server/.env) | Google sign-in button (handled by BetterAuth in the API server). |
 | `NEXT_PUBLIC_IMGBB_API_KEY` (client/.env.local) | Direct photo upload on the Profile page (ImgBB); otherwise paste an image URL. |
 
 ## Key features
@@ -67,15 +67,15 @@ Open http://localhost:3000 . Registering works too (Patient or Doctor/Operator, 
 ## Project structure
 ```
 Assignment__10/
-├── client/   Next.js app (Better Auth handlers in app/api/auth, dashboards, pages)
+├── client/   Next.js app (dashboards, pages; auth client only — BetterAuth lives in the API)
 ├── server/   Express API (src/index.js) + scripts/seed-users.mjs
 └── package.json  (concurrently runs both)
 ```
 Client and server are independent Git repositories so each can be pushed to its own GitHub repo.
 
 ## Deployment notes
-- **Client → Vercel:** set `MONGODB_URI`, `MONGODB_DB=CareSync`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` and `NEXT_PUBLIC_API_URL` (public API URL) in project env vars.
-- **Server → Render (or Vercel):** set `MONGODB_URI` (same DB), `CLIENT_URL` (deployed client origin, comma-separated for multiple), `NEXT_AUTH_URL` (deployed client URL — used to validate sessions), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook → `https://<api>/api/payments/webhook`).
+- **Client → Vercel:** set only `NEXT_PUBLIC_API_URL` (public API URL) and optionally `NEXT_PUBLIC_AUTH_URL` (same API origin, if auth is hosted separately). The client deployment needs **no** MongoDB URI and **no** auth secret — and there are no Next.js auth routes.
+- **Server → Render (or Vercel):** set `MONGODB_URI`, `MONGODB_DB=CareSync`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (this API's own public URL), `CLIENT_URL` (deployed client origin, comma-separated for multiple — used for CORS + BetterAuth trusted origins), `JWT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (webhook → `https://<api>/api/payments/webhook`). Redeploy after changing env vars. The seed accounts live in this server's MongoDB — if you point it at a fresh cluster, re-run `npm run seed:users` against the deployed API.
 - Stripe success redirects return to `/dashboard/patient?payment=success&session_id=…`, which verifies the session server-side; `/success`, `/fail`, `/cancel` routes also forward there. Refreshing any private route keeps the session (cookie-based Better Auth).
 
 ## Scripts
